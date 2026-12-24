@@ -41,27 +41,19 @@ class PriceCalculatorTest {
         assertThat(price).isEqualByComparingTo("100");
     }
 
-    @Test
-    void two_different_books_get_the_pair_discount() {
-        Basket basket = new Basket(Map.of(Book.CLEAN_CODE, 1, Book.THE_CLEAN_CODER, 1));
-
-        BigDecimal price = calculator.priceOf(basket);
-
-        assertThat(price).isEqualByComparingTo("95");
-    }
-
     @ParameterizedTest(name = "{0} different books cost {1} euros")
     @CsvSource({
+            "2, 95",
             "3, 135",
             "4, 160",
             "5, 187.50"
     })
-    void three_to_five_different_books_get_increasing_discounts(int differentTitles, String expectedPrice) {
+    void different_books_get_increasing_discounts(int differentTitles, String expectedPrice) {
         Basket basket = basketOfDifferentBooks(differentTitles);
 
         BigDecimal price = calculator.priceOf(basket);
 
-        // 3 books: 150 minus 10%, 4 books: 200 minus 20%, 5 books: 250 minus 25%
+        // 2 books: 100 minus 5%, 3 books: 150 minus 10%, 4 books: 200 minus 20%, 5 books: 250 minus 25%
         assertThat(price).isEqualByComparingTo(expectedPrice);
     }
 
