@@ -17,4 +17,8 @@ public record Basket(Map<Book, Integer> quantities) {
                 .mapToInt(Integer::intValue)
                 .sum();
     }
+
+    public int numberOfDifferentTitles() {
+        return quantities.size();
+    }
 }
