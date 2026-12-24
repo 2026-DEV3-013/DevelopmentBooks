@@ -8,9 +8,13 @@ public class PriceCalculator {
 
     public BigDecimal priceOf(Basket basket) {
         BigDecimal fullPrice = UNIT_PRICE.multiply(BigDecimal.valueOf(basket.numberOfBooks()));
-        if (basket.numberOfDifferentTitles() == 2) {
-            return fullPrice.multiply(new BigDecimal("0.95"));
-        }
-        return fullPrice;
+        BigDecimal rate = switch (basket.numberOfDifferentTitles()) {
+            case 2 -> new BigDecimal("0.95");
+            case 3 -> new BigDecimal("0.90");
+            case 4 -> new BigDecimal("0.80");
+            case 5 -> new BigDecimal("0.75");
+            default -> BigDecimal.ONE;
+        };
+        return fullPrice.multiply(rate);
     }
 }
