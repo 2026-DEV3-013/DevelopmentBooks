@@ -26,4 +26,13 @@ class PriceCalculatorTest {
 
         assertThat(price).isEqualByComparingTo("50");
     }
+
+    @Test
+    void two_copies_same_book_get_no_discount() {
+        Basket basket = new Basket(Map.of(Book.CLEAN_CODE, 2));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        assertThat(price).isEqualByComparingTo("100");
+    }
 }
