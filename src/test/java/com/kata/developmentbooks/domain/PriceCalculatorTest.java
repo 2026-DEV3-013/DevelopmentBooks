@@ -3,6 +3,7 @@ package com.kata.developmentbooks.domain;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -15,5 +16,14 @@ class PriceCalculatorTest {
         BigDecimal price = calculator.priceOf(Basket.empty());
 
         assertThat(price).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @Test
+    void a_single_book_costs_unit_price() {
+        Basket basket = new Basket(Map.of(Book.CLEAN_CODE, 1));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        assertThat(price).isEqualByComparingTo("50");
     }
 }
