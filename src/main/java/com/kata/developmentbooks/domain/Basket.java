@@ -12,6 +12,10 @@ public record Basket(Map<Book, Integer> quantities) {
         return new Basket(Map.of());
     }
 
+    public boolean isEmpty() {
+        return quantities.isEmpty();
+    }
+
     public int numberOfBooks() {
         return quantities.values().stream()
                 .mapToInt(Integer::intValue)
