@@ -57,6 +57,16 @@ class PriceCalculatorTest {
         assertThat(price).isEqualByComparingTo(expectedPrice);
     }
 
+    @Test
+    void duplicates_are_priced_in_a_separate_set() {
+        Basket basket = new Basket(Map.of(Book.CLEAN_CODE, 2, Book.CLEAN_ARCHITECTURE, 1));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // a set of 2 different books (95) + the remaining copy alone (50)
+        assertThat(price).isEqualByComparingTo("145");
+    }
+
     private static Basket basketOfDifferentBooks(int differentTitles) {
         Map<Book, Integer> oneCopyOfEach = Arrays.stream(Book.values())
                 .limit(differentTitles)
