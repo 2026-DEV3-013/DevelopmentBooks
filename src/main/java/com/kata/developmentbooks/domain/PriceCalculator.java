@@ -4,12 +4,9 @@ import java.math.BigDecimal;
 
 public class PriceCalculator {
 
-    private  static final BigDecimal UNIT_PRICE = new BigDecimal("50");
-    public BigDecimal priceOf(Basket basket) {
+    private static final BigDecimal UNIT_PRICE = new BigDecimal("50");
 
-        if (basket.quantities().isEmpty()) {
-            return BigDecimal.ZERO;
-        }
-        return UNIT_PRICE;
+    public BigDecimal priceOf(Basket basket) {
+        return UNIT_PRICE.multiply(BigDecimal.valueOf(basket.numberOfBooks()));
     }
 }
