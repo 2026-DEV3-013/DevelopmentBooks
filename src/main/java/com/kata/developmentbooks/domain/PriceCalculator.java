@@ -5,6 +5,6 @@ import java.math.BigDecimal;
 public class PriceCalculator {
 
     public BigDecimal priceOf(Basket basket) {
-        return null;
+        return BigDecimal.ZERO;
     }
 }
