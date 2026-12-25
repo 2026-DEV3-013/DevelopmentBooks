@@ -67,6 +67,21 @@ class PriceCalculatorTest {
         assertThat(price).isEqualByComparingTo("145");
     }
 
+    @Test
+    void two_sets_of_four_are_cheaper_than_five_plus_three() {
+        Basket basket = new Basket(Map.of(
+                Book.CLEAN_CODE, 2,
+                Book.THE_CLEAN_CODER, 2,
+                Book.CLEAN_ARCHITECTURE, 2,
+                Book.TEST_DRIVEN_DEVELOPMENT_BY_EXAMPLE, 1,
+                Book.WORKING_EFFECTIVELY_WITH_LEGACY_CODE, 1));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // sets of 5 + 3 = 187.50 + 135 = 322.50, but two sets of 4 = 160 + 160 = 320
+        assertThat(price).isEqualByComparingTo("320");
+    }
+
     private static Basket basketOfDifferentBooks(int differentTitles) {
         Map<Book, Integer> oneCopyOfEach = Arrays.stream(Book.values())
                 .limit(differentTitles)
