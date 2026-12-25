@@ -82,6 +82,21 @@ class PriceCalculatorTest {
         assertThat(price).isEqualByComparingTo("320");
     }
 
+    @Test
+    void several_five_and_three_pairs_are_all_rebalanced() {
+        Basket basket = new Basket(Map.of(
+                Book.CLEAN_CODE, 4,
+                Book.THE_CLEAN_CODER, 4,
+                Book.CLEAN_ARCHITECTURE, 4,
+                Book.TEST_DRIVEN_DEVELOPMENT_BY_EXAMPLE, 2,
+                Book.WORKING_EFFECTIVELY_WITH_LEGACY_CODE, 2));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // the 5 + 5 + 3 + 3 sets become 4 + 4 + 4 + 4 = 4 x 160 = 640
+        assertThat(price).isEqualByComparingTo("640");
+    }
+
     private static Basket basketOfDifferentBooks(int differentTitles) {
         Map<Book, Integer> oneCopyOfEach = Arrays.stream(Book.values())
                 .limit(differentTitles)
