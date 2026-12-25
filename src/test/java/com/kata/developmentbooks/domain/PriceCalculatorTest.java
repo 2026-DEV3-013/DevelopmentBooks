@@ -57,6 +57,46 @@ class PriceCalculatorTest {
         assertThat(price).isEqualByComparingTo(expectedPrice);
     }
 
+    @Test
+    void duplicates_are_priced_in_a_separate_set() {
+        Basket basket = new Basket(Map.of(Book.CLEAN_CODE, 2, Book.CLEAN_ARCHITECTURE, 1));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // a set of 2 different books (95) + the remaining copy alone (50)
+        assertThat(price).isEqualByComparingTo("145");
+    }
+
+    @Test
+    void two_sets_of_four_are_cheaper_than_five_plus_three() {
+        Basket basket = new Basket(Map.of(
+                Book.CLEAN_CODE, 2,
+                Book.THE_CLEAN_CODER, 2,
+                Book.CLEAN_ARCHITECTURE, 2,
+                Book.TEST_DRIVEN_DEVELOPMENT_BY_EXAMPLE, 1,
+                Book.WORKING_EFFECTIVELY_WITH_LEGACY_CODE, 1));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // sets of 5 + 3 = 187.50 + 135 = 322.50, but two sets of 4 = 160 + 160 = 320
+        assertThat(price).isEqualByComparingTo("320");
+    }
+
+    @Test
+    void several_five_and_three_pairs_are_all_rebalanced() {
+        Basket basket = new Basket(Map.of(
+                Book.CLEAN_CODE, 4,
+                Book.THE_CLEAN_CODER, 4,
+                Book.CLEAN_ARCHITECTURE, 4,
+                Book.TEST_DRIVEN_DEVELOPMENT_BY_EXAMPLE, 2,
+                Book.WORKING_EFFECTIVELY_WITH_LEGACY_CODE, 2));
+
+        BigDecimal price = calculator.priceOf(basket);
+
+        // the 5 + 5 + 3 + 3 sets become 4 + 4 + 4 + 4 = 4 x 160 = 640
+        assertThat(price).isEqualByComparingTo("640");
+    }
+
     private static Basket basketOfDifferentBooks(int differentTitles) {
         Map<Book, Integer> oneCopyOfEach = Arrays.stream(Book.values())
                 .limit(differentTitles)
