@@ -15,6 +15,17 @@ class SetGrouping {
                     .filter(copies -> copies > 0)
                     .toList();
         }
-        return setSizes;
+        return optimizeForLowestPrice(setSizes);
+    }
+
+    private List<Integer> optimizeForLowestPrice(List<Integer> setSizes) {
+        List<Integer> optimizedSizes = new ArrayList<>(setSizes);
+        if (optimizedSizes.contains(5) && optimizedSizes.contains(3)) {
+            optimizedSizes.remove(Integer.valueOf(5));
+            optimizedSizes.remove(Integer.valueOf(3));
+            optimizedSizes.add(4);
+            optimizedSizes.add(4);
+        }
+        return optimizedSizes;
     }
 }
