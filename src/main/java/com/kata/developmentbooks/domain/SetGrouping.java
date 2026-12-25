@@ -5,6 +5,10 @@ import java.util.List;
 
 class SetGrouping {
 
+    private static final int FULL_SERIES_SIZE = Discount.FULL_SERIES.differentTitles();
+    private static final int TRIO_SIZE = Discount.TRIO.differentTitles();
+    private static final int QUARTET_SIZE = Discount.QUARTET.differentTitles();
+
     List<Integer> groupIntoSets(Basket basket) {
         List<Integer> remainingCopies = List.copyOf(basket.quantities().values());
         List<Integer> setSizes = new ArrayList<>();
@@ -20,11 +24,11 @@ class SetGrouping {
 
     private List<Integer> optimizeForLowestPrice(List<Integer> setSizes) {
         List<Integer> optimizedSizes = new ArrayList<>(setSizes);
-        while (optimizedSizes.contains(5) && optimizedSizes.contains(3)) {
-            optimizedSizes.remove(Integer.valueOf(5));
-            optimizedSizes.remove(Integer.valueOf(3));
-            optimizedSizes.add(4);
-            optimizedSizes.add(4);
+        while (optimizedSizes.contains(FULL_SERIES_SIZE) && optimizedSizes.contains(TRIO_SIZE)) {
+            optimizedSizes.remove(Integer.valueOf(FULL_SERIES_SIZE));
+            optimizedSizes.remove(Integer.valueOf(TRIO_SIZE));
+            optimizedSizes.add(QUARTET_SIZE);
+            optimizedSizes.add(QUARTET_SIZE);
         }
         return optimizedSizes;
     }

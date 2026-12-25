@@ -33,4 +33,8 @@ enum Discount {
         BigDecimal remainingPercentage = HUNDRED_PERCENT.subtract(BigDecimal.valueOf(percentage));
         return price.multiply(remainingPercentage).divide(HUNDRED_PERCENT);
     }
+
+    int differentTitles() {
+        return differentTitles;
+    }
 }
