@@ -1,15 +1,17 @@
 package com.kata.developmentbooks.api;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -22,12 +24,43 @@ class BasketPricingApiTest {
 
     @Test
     void pricing_an_empty_basket_returns_zero() throws Exception {
-        mockMvc.perform(post(PRICE_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"books": {}}
-                                """))
+        postBasket("{\"books\": {}}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "{\"books\": {\"CLEAN_CODE\": 0}}",
+            "{\"books\": {\"CLEAN_CODE\": null}}",
+            "{}"
+    })
+    void invalid_baskets_return_400_with_a_problem_detail(String invalidBasket) throws Exception {
+        assertBadRequest(invalidBasket, "Invalid basket");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "{\"books\": {\"HARRY_POTTER\": 1}}",
+            "{\"books\": ",
+            "{\"books\": {\"CLEAN_CODE\": 1.5}}",
+            "{\"books\": {\"CLEAN_CODE\": 1, \"CLEAN_CODE\": 2}}"
+    })
+    void malformed_requests_return_400_with_a_problem_detail(String malformedRequest) throws Exception {
+        assertBadRequest(malformedRequest, "Malformed request");
+    }
+
+    private void assertBadRequest(String requestBody, String expectedTitle) throws Exception {
+        postBasket(requestBody)
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value(expectedTitle))
+                .andExpect(jsonPath("$.detail").isNotEmpty());
+    }
+
+    private ResultActions postBasket(String requestBody) throws Exception {
+        return mockMvc.perform(post(PRICE_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
     }
 }
