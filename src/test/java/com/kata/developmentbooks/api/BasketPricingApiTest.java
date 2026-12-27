@@ -8,11 +8,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -25,11 +24,7 @@ class BasketPricingApiTest {
 
     @Test
     void pricing_an_empty_basket_returns_zero() throws Exception {
-        mockMvc.perform(post(PRICE_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"books": {}}
-                                """))
+        postBasket("{\"books\": {}}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(0));
     }
@@ -41,13 +36,7 @@ class BasketPricingApiTest {
             "{}"
     })
     void invalid_baskets_return_400_with_a_problem_detail(String invalidBasket) throws Exception {
-        mockMvc.perform(post(PRICE_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidBasket))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Invalid basket"))
-                .andExpect(jsonPath("$.detail").isNotEmpty());
+        assertBadRequest(invalidBasket, "Invalid basket");
     }
 
     @ParameterizedTest(name = "{0}")
@@ -58,12 +47,20 @@ class BasketPricingApiTest {
             "{\"books\": {\"CLEAN_CODE\": 1, \"CLEAN_CODE\": 2}}"
     })
     void malformed_requests_return_400_with_a_problem_detail(String malformedRequest) throws Exception {
-        mockMvc.perform(post(PRICE_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(malformedRequest))
+        assertBadRequest(malformedRequest, "Malformed request");
+    }
+
+    private void assertBadRequest(String requestBody, String expectedTitle) throws Exception {
+        postBasket(requestBody)
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Malformed request"))
+                .andExpect(jsonPath("$.title").value(expectedTitle))
                 .andExpect(jsonPath("$.detail").isNotEmpty());
+    }
+
+    private ResultActions postBasket(String requestBody) throws Exception {
+        return mockMvc.perform(post(PRICE_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
     }
 }
