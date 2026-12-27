@@ -20,10 +20,9 @@ public record Basket(Map<Book, Integer> quantities) {
     }
 
     private static void checkCopies(Book book, Integer copies) {
-        if (copies == null ||copies < MIN_COPIES || copies > MAX_COPIES) {
+        if (copies == null || copies < MIN_COPIES || copies > MAX_COPIES) {
             throw new InvalidBasketException(
                     book + " must have between " + MIN_COPIES + " and " + MAX_COPIES + " copies, got " + copies);
         }
     }
-
 }

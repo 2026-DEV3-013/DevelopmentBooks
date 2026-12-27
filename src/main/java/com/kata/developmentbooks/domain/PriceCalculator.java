@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 public class PriceCalculator {
 
     private static final BigDecimal UNIT_PRICE = new BigDecimal("50");
+
     private final SetGrouping setGrouping = new SetGrouping();
 
     public BigDecimal priceOf(Basket basket) {
@@ -12,7 +13,6 @@ public class PriceCalculator {
                 .map(this::priceOfSet)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
-
 
     private BigDecimal priceOfSet(int differentTitles) {
         BigDecimal fullPrice = UNIT_PRICE.multiply(BigDecimal.valueOf(differentTitles));

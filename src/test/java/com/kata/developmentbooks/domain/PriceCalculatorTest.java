@@ -100,7 +100,7 @@ class PriceCalculatorTest {
     private static Basket basketOfDifferentBooks(int differentTitles) {
         Map<Book, Integer> oneCopyOfEach = Arrays.stream(Book.values())
                 .limit(differentTitles)
-                .collect(Collectors.toMap(Function.identity(), book -> 1));
+                .collect(Collectors.toMap(Function.identity(), _ -> 1));
         return new Basket(oneCopyOfEach);
     }
 }
